@@ -1,4 +1,5 @@
 from geopy.geocoders import Nominatim
+import requests
 
 # Complete location database - No LLM, pure knowledge!
 
@@ -876,24 +877,22 @@ def get_location_data(location: str):
         if key.replace(" ", "") == location_no_spaces:
             return LOCATION_DATABASE[key].copy()
 
+    # Open-Meteo geocoding is a reliable server-side fallback for any city.
     try:
-        geocoder = Nominatim(user_agent="climate-risk-agent/1.0")
-        result = geocoder.geocode(
-            location,
-            exactly_one=True,
-            addressdetails=True,
-            language="en",
-            timeout=5,
+        response = requests.get(
+            "https://geocoding-api.open-meteo.com/v1/search",
+            params={"name": location, "count": 1, "language": "en", "format": "json"},
+            timeout=8,
         )
-    except Exception:
-        result = None
+        result = response.json().get("results", [{}])[0]
+    except (requests.RequestException, ValueError, IndexError):
+        result = {}
 
-    if result:
-        address = result.raw.get("address", {})
+    if result.get("latitude") is not None and result.get("longitude") is not None:
         return {
-            "country": address.get("country", "Unknown"),
-            "lat": result.latitude,
-            "lon": result.longitude,
+            "country": result.get("country", "Unknown"),
+            "lat": result["latitude"],
+            "lon": result["longitude"],
             "elevation_meters": 50,
             "population": 0,
             "climate": "Temperate",
