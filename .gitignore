@@ -1,0 +1,17 @@
+# Secrets
+backend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Firebase
+.firebase/
+firebase-debug.log*
