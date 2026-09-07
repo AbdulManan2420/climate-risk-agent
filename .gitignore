@@ -15,3 +15,6 @@ frontend/dist/
 # Firebase
 .firebase/
 firebase-debug.log*
+
+# Local demo captures
+recordings/
